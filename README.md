@@ -49,8 +49,8 @@ ds = load_dataset("parquet", data_files="dataset/final_10k/parquet/records.parqu
 |---|---|---|
 | `records` (por defecto) | vista unida: `id`, `user_text`, `timestamp`, `model`, `persona`, `modifier`, `community`, `extractions` | 10.983 |
 | `complaints` | la queja como entrada: `id`, `user_text`, `timestamp` | 10.983 |
-| `ground_truth` | anotación de referencia: `complaint_id`, `extractions`, `image_descriptions` | 10.983 |
-| `metadata` | contexto de generación: `complaint_id`, `persona`, `modifier`, `community`, `model`, `num_pics`, `image_prompts` | 10.983 |
+| `ground_truth` | anotación de referencia: `complaint_id`, `extractions` | 10.983 |
+| `metadata` | contexto de generación: `complaint_id`, `persona`, `modifier`, `community`, `provenance` | 10.983 |
 
 Los tres ficheros por registro se entregan también como JSONL en [`dataset/final_10k/`](dataset/final_10k/), que es la fuente
 canónica: los Parquet se generan a partir de ellos y son idénticos registro a registro.
@@ -62,7 +62,7 @@ canónica: los Parquet se generan a partir de ellos y son idénticos registro a 
 | [`dataset/final_10k/`](dataset/final_10k/) | 10.983 quejas con su extracción de referencia (ground truth), en JSONL y Parquet |
 | [`dataset/iterations/`](dataset/iterations/) | tres corpus anteriores, sin auditar: `5k` (3.897), `20k` (20.000) y `50k` (50.000) |
 
-Los generadores del corpus final son cuatro modelos locales, identificados registro a registro en el campo `model`:
+Los generadores del corpus final son cuatro modelos locales, identificados registro a registro en `provenance.model`:
 gemma-3-12b-awq (2.356), qwen3.6-27b-awq (2.922), muse-glimmer-30b-awq (2.850) y gpt-oss-20b (2.855).
 
 ## Evaluación
