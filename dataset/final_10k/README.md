@@ -8,9 +8,9 @@
 |---|---|
 | `complaints.jsonl` | la queja: `id`, `user_text`, `timestamp` |
 | `ground_truth.jsonl` | la extracción de referencia, por `complaint_id`: lista `extractions` con `category`, `affected_elements`, `location`, `risks` y `urgency` |
-| `metadata.jsonl` | `complaint_id`, `persona`, `modifier`, `community`, `num_pics`, `image_prompts`, `model` |
+| `metadata.jsonl` | `complaint_id`, `persona`, `modifier`, `community`, `provenance` |
 
-Los tres ficheros van alineados por línea y por id. No hay imágenes: `user_pics` ya no forma parte del registro y `num_pics`/`image_prompts`/`image_descriptions` quedan vacíos, reservados para una futura extensión multimodal.
+Los tres ficheros van alineados por línea y por id. El corpus es de solo texto: los registros no contienen imágenes.
 
 ## Formatos
 
@@ -32,7 +32,7 @@ from datasets import load_dataset
 ds = load_dataset("parquet", data_files="parquet/records.parquet")
 ```
 
-El generador de cada registro se identifica en `metadata.jsonl`, no en `complaints.jsonl`: el texto de la queja es la entrada del corpus y no debe arrastrar la procedencia de generación.
+El generador de cada registro se identifica en `provenance.model` dentro de `metadata.jsonl`, no en `complaints.jsonl`: el texto de la queja es la entrada del corpus y no debe arrastrar la procedencia de generación.
 
 ## Ejemplo
 
@@ -67,10 +67,9 @@ Es la extracción esperada: lo que el texto *dice* y un extractor debería recup
 | `extractions[].location` | `exterior` / `patio de luces` | zona de la taxonomía y detalle propio de esa zona (vocabulario cerrado) |
 | `extractions[].risks` | `[ninguno]` | riesgos asociados; `ninguno` o una lista de riesgos |
 | `extractions[].urgency` | `alta` | una de: `inmediata`, `urgente`, `alta`, `media`, `baja`, `planificable` |
-| `image_descriptions` | `[]` | reservado para descripciones de fotos; vacío |
 
 ```json
-{"complaint_id": "Q0008", "extractions": [{"category": {"principal": "electricidad", "subcategory": "cortes_suministro"}, "affected_elements": [{"principal": "instalación_eléctrica", "subcategory": "cuadro"}], "location": {"zone": "exterior", "detail": "patio de luces"}, "risks": ["ninguno"], "urgency": "alta"}], "image_descriptions": []}
+{"complaint_id": "Q0008", "extractions": [{"category": {"principal": "electricidad", "subcategory": "cortes_suministro"}, "affected_elements": [{"principal": "instalación_eléctrica", "subcategory": "cuadro"}], "location": {"zone": "exterior", "detail": "patio de luces"}, "risks": ["ninguno"], "urgency": "alta"}]}
 ```
 
 ### El contexto: `metadata.jsonl`
@@ -83,12 +82,10 @@ Contexto de generación, útil para analizar el corpus y no necesario para entre
 | `persona` | `vecino_informal_amable` | perfil de escritura pedido al generador |
 | `modifier` | `null` | variante de estilo aplicada, o `null` |
 | `community` | ver línea | comunidad de vecinos simulada: id, nombre, tipo, viviendas, año, ascensor, piscina, garaje |
-| `model` | `gemma-3-12b-awq` | **modelo generador del texto** |
-| `num_pics` | `0` | número de fotos; siempre 0 |
-| `image_prompts` | `[]` | reservado para prompts de imagen; vacío |
+| `provenance` | ver línea | procedencia del registro: `model` (modelo generador), `seed` y `config_hash` |
 
 ```json
-{"complaint_id": "Q0008", "persona": "vecino_informal_amable", "modifier": null, "community": {"id": "C005", "name": "Adosados La Dehesa", "type": "adosados", "num_viviendas": 32, "year": 2015, "has_elevator": false, "has_pool": true, "has_garage": true}, "num_pics": 0, "image_prompts": [], "model": "gemma-3-12b-awq"}
+{"complaint_id": "Q0008", "persona": "vecino_informal_amable", "modifier": null, "community": {"id": "C005", "name": "Adosados La Dehesa", "type": "adosados", "num_viviendas": 32, "year": 2015, "has_elevator": false, "has_pool": true, "has_garage": true}, "provenance": {"model": "gemma-3-12b-awq", "seed": null, "config_hash": null}}
 ```
 
 ## Cifras
@@ -99,7 +96,7 @@ Contexto de generación, útil para analizar el corpus y no necesario para entre
 | Extracciones por queja | 1 → 9.543, 2 → 1.085, 3 → 355 |
 | Generadores | gemma-3-12b-awq 2.356, qwen3.6-27b-awq 2.922, muse-glimmer-30b-awq 2.850, gpt-oss-20b 2.855 |
 
-Cada generador ocupa un bloque contiguo de identificadores (`gemma` hasta `Q3000`, `qwen3.6` hasta `Q6000`, `muse-glimmer` hasta `Q9000`, `gpt-oss` en adelante), pero el campo `model` de `metadata.jsonl` es la fuente de verdad: los bloques no están completos porque los registros rechazados por el juez no se publicaron.
+Cada generador ocupa un bloque contiguo de identificadores (`gemma` hasta `Q3000`, `qwen3.6` hasta `Q6000`, `muse-glimmer` hasta `Q9000`, `gpt-oss` en adelante), pero `provenance.model` en `metadata.jsonl` es la fuente de verdad: los bloques no están completos porque los registros rechazados por el juez no se publicaron.
 
 ## Cómo se generó
 
